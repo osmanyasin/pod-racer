@@ -32,20 +32,20 @@ public class HeuristicBot implements Bot {
 
     @Override
     public Action[] getActions(State state, int teamId) {
-        var pods = state.teamPods(teamId);
-        var racer = pods[0];
-        var blocker = pods[1];
+        Pod[] pods = state.teamPods(teamId);
+        Pod racer = pods[0];
+        Pod blocker = pods[1];
 
-        var actions = new Action[2];
+        Action[] actions = new Action[2];
         actions[racer.podId] = raceAction(racer, state);
         actions[blocker.podId] = blockAction(blocker, state);
         return actions;
     }
 
     private Action raceAction(Pod pod, State state) {
-        var track = state.track();
-        var currentCp = track.get(pod.nextCheck);
-        var nextCp = track.get(pod.nextCheck + 1);
+        Track track = state.track();
+        Vec2 currentCp = track.get(pod.nextCheck);
+        Vec2 nextCp = track.get(pod.nextCheck + 1);
 
         double speed = pod.vel.length();
         double distToCp = pod.pos.distTo(currentCp);
@@ -74,7 +74,7 @@ public class HeuristicBot implements Bot {
     }
 
     private Action blockAction(Pod pod, State state) {
-        var target = state.leadingOpponent(pod.teamId);
+        Pod target = state.leadingOpponent(pod.teamId);
         if (target == null) return raceAction(pod, state);
 
         Vec2 oppNextCp = state.track().get(target.nextCheck);

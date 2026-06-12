@@ -14,5 +14,7 @@ public record Action(double targetX, double targetY, int thrust, boolean boost, 
         return new Action(tx, ty, 0, false, true);
     }
 
-    public Vec2 target() { return new Vec2(targetX, targetY); }
+    public Vec2 target() {
+        return new Vec2(targetX, targetY);
+    }
 }

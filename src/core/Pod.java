@@ -32,7 +32,7 @@ public class Pod {
     }
 
     public Pod copy() {
-        var c = new Pod(teamId, podId, pos.x(), pos.y(), angle);
+        Pod c = new Pod(teamId, podId, pos.x(), pos.y(), angle);
         c.vel = vel;
         c.nextCheck = nextCheck;
         c.lap = lap;

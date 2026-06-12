@@ -29,13 +29,15 @@ public class GameLoop {
     }
 
     private void loop() {
-        for (var bot : bots) bot.init(state.track());
+        for (Bot bot : bots) {
+            bot.init(state.track());
+        }
 
         while (true) {
             long start = System.currentTimeMillis();
 
-            var actions = new Action[4];
-            var snapshot = state.snapshot();
+            Action[] actions = new Action[4];
+            State snapshot = state.snapshot();
             System.arraycopy(bots[0].getActions(snapshot, 0), 0, actions, 0, 2);
             System.arraycopy(bots[1].getActions(snapshot, 1), 0, actions, 2, 2);
 

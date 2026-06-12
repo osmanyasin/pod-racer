@@ -12,9 +12,13 @@ public record Track(String name, int laps, List<Vec2> checkpoints) {
         checkpoints = List.copyOf(checkpoints);
     }
 
-    public int checkpointCount() { return checkpoints.size(); }
+    public int checkpointCount() {
+        return checkpoints.size();
+    }
 
-    public Vec2 get(int id) { return checkpoints.get(id % checkpoints.size()); }
+    public Vec2 get(int id) {
+        return checkpoints.get(id % checkpoints.size());
+    }
 
     public static Track oval() {
         return new Track("Oval", 3, List.of(
@@ -32,12 +36,12 @@ public record Track(String name, int laps, List<Vec2> checkpoints) {
     }
 
     public static Track random(int n, long seed) {
-        var rng = new Random(seed);
-        var cps = new ArrayList<Vec2>(n);
+        Random rng = new Random(seed);
+        List<Vec2> cps = new ArrayList<>(n);
         int margin = 2000;
         for (int i = 0; i < n; i++) {
             cps.add(new Vec2(
-                    margin + rng.nextInt(Constants.MAP_WIDTH  - 2 * margin),
+                    margin + rng.nextInt(Constants.MAP_WIDTH - 2 * margin),
                     margin + rng.nextInt(Constants.MAP_HEIGHT - 2 * margin)
             ));
         }
@@ -45,12 +49,12 @@ public record Track(String name, int laps, List<Vec2> checkpoints) {
     }
 
     public static Track fromText(String text) {
-        var lines = text.strip().split("\n");
-        var name  = lines[0].strip();
-        int laps  = Integer.parseInt(lines[1].strip());
-        var cps   = new ArrayList<Vec2>();
+        String[] lines = text.strip().split("\n");
+        String name = lines[0].strip();
+        int laps = Integer.parseInt(lines[1].strip());
+        List<Vec2> cps = new ArrayList<>();
         for (int i = 2; i < lines.length; i++) {
-            var parts = lines[i].strip().split("\\s+");
+            String[] parts = lines[i].strip().split("\\s+");
             cps.add(new Vec2(Double.parseDouble(parts[0]), Double.parseDouble(parts[1])));
         }
         return new Track(name, laps, cps);

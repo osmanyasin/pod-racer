@@ -6,7 +6,6 @@ import core.State;
 import core.Vec2;
 
 import static core.Constants.BOOST_THRUST;
-import static core.Constants.CHECKPOINT_RADIUS;
 import static core.Constants.FRICTION;
 import static core.Constants.MAX_THRUST;
 import static core.Constants.MAX_TURN_ANGLE;
@@ -24,12 +23,8 @@ public class Physics {
         this.state = state;
     }
 
-    public int turn() {
-        return turn;
-    }
-
     public void tick(Action[] actions) {
-        var pods = state.pods();
+        Pod[] pods = state.pods();
 
         for (int i = 0; i < pods.length; i++) {
             applyAction(pods[i], actions[i], turn == 0);
@@ -37,13 +32,13 @@ public class Physics {
 
         resolveMovement(pods);
 
-        for (var p : pods) {
+        for (Pod p : pods) {
             if (p.eliminated || p.finished) continue;
             p.vel = p.vel.scale(FRICTION).truncate();
             p.pos = p.pos.rounded();
         }
 
-        for (var p : pods) {
+        for (Pod p : pods) {
             if (p.eliminated || p.finished) continue;
             updateProgress(p);
             p.shieldActive = false;
@@ -87,7 +82,8 @@ public class Physics {
 
         while (timeLeft > 1e-9 && safety-- > 0) {
             double earliest = timeLeft;
-            int colA = -1, colB = -1;
+            int colA = -1;
+            int colB = -1;
 
             for (int i = 0; i < pods.length; i++) {
                 for (int j = i + 1; j < pods.length; j++) {
@@ -101,7 +97,7 @@ public class Physics {
                 }
             }
 
-            for (var p : pods) {
+            for (Pod p : pods) {
                 if (!p.eliminated && !p.finished)
                     p.pos = new Vec2(p.pos.x() + p.vel.x() * earliest,
                             p.pos.y() + p.vel.y() * earliest);
@@ -113,8 +109,10 @@ public class Physics {
     }
 
     private double collisionTime(Pod a, Pod b, double maxT) {
-        double dx = b.pos.x() - a.pos.x(), dy = b.pos.y() - a.pos.y();
-        double dvx = b.vel.x() - a.vel.x(), dvy = b.vel.y() - a.vel.y();
+        double dx = b.pos.x() - a.pos.x();
+        double dy = b.pos.y() - a.pos.y();
+        double dvx = b.vel.x() - a.vel.x();
+        double dvy = b.vel.y() - a.vel.y();
 
         double qa = dvx * dvx + dvy * dvy;
         if (qa < 1e-9) return -1;
@@ -129,10 +127,11 @@ public class Physics {
     }
 
     private void resolveCollision(Pod a, Pod b) {
-        double mA = a.mass(), mB = b.mass();
+        double mA = a.mass();
+        double mB = b.mass();
         double m = (mA * mB) / (mA + mB);
 
-        var n = b.pos.sub(a.pos).normalize();
+        Vec2 n = b.pos.sub(a.pos).normalize();
         double dvDotN = (b.vel.x() - a.vel.x()) * n.x() + (b.vel.y() - a.vel.y()) * n.y();
         double impulse = Math.max(MIN_IMPULSE, -2.0 * m * dvDotN);
 
@@ -145,7 +144,7 @@ public class Physics {
         Vec2 from = new Vec2(p.pos.x() - p.vel.x() / FRICTION,
                 p.pos.y() - p.vel.y() / FRICTION);
 
-        if (segmentIntersectsCircle(from, p.pos, cp, CHECKPOINT_RADIUS)) {
+        if (segmentIntersectsCircle(from, p.pos, cp)) {
             p.nextCheck = (p.nextCheck + 1) % state.track().checkpointCount();
             p.totalChecksPassed++;
             p.turnsWithoutCheck = 0;
@@ -159,19 +158,25 @@ public class Physics {
         }
     }
 
-    private boolean segmentIntersectsCircle(Vec2 from, Vec2 to, Vec2 center, double r) {
-        var d = to.sub(from);
-        var fc = from.sub(center);
+    private boolean segmentIntersectsCircle(Vec2 from, Vec2 to, Vec2 center) {
+        Vec2 d = to.sub(from);
+        Vec2 fc = from.sub(center);
         double a = d.lengthSq();
-        if (a < 1e-9) return fc.lengthSq() <= r * r;
+        if (a < 1e-9) {
+            return fc.lengthSq() <= core.Constants.CHECKPOINT_RADIUS * core.Constants.CHECKPOINT_RADIUS;
+        }
         double t = Math.clamp(-fc.dot(d) / a, 0.0, 1.0);
-        var closest = new Vec2(from.x() + t * d.x(), from.y() + t * d.y());
-        return closest.distSqTo(center) <= r * r;
+        Vec2 closest = new Vec2(from.x() + t * d.x(), from.y() + t * d.y());
+        return closest.distSqTo(center) <= core.Constants.CHECKPOINT_RADIUS * core.Constants.CHECKPOINT_RADIUS;
     }
 
-    public static double normalizeAngle(double a) {
-        while (a > Math.PI) a -= 2 * Math.PI;
-        while (a <= -Math.PI) a += 2 * Math.PI;
-        return a;
+    public static double normalizeAngle(double angle) {
+        while (angle > Math.PI) {
+            angle -= 2 * Math.PI;
+        }
+        while (angle <= -Math.PI) {
+            angle += 2 * Math.PI;
+        }
+        return angle;
     }
 }

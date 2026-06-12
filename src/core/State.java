@@ -6,9 +6,11 @@ import java.util.Objects;
 public record State(Pod[] pods, Track track) {
 
     public State snapshot() {
-        var copy = new Pod[pods.length];
-        for (int i = 0; i < pods.length; i++) copy[i] = pods[i].copy();
-        return new State(copy, track);
+        Pod[] copies = new Pod[pods.length];
+        for (int i = 0; i < pods.length; i++) {
+            copies[i] = pods[i].copy();
+        }
+        return new State(copies, track);
     }
 
     public double progressScore(Pod p) {
@@ -24,7 +26,9 @@ public record State(Pod[] pods, Track track) {
                 .toArray(Pod[]::new);
     }
 
-    public Pod leader(int teamId) { return teamPods(teamId)[0]; }
+    public Pod leader(int teamId) {
+        return teamPods(teamId)[0];
+    }
 
     public Pod leadingOpponent(int myTeamId) {
         return Arrays.stream(pods)
@@ -38,8 +42,7 @@ public record State(Pod[] pods, Track track) {
         if (this == obj) return true;
         if (obj == null || getClass() != obj.getClass()) return false;
         State other = (State) obj;
-        return Arrays.equals(this.pods, other.pods)
-                && Objects.equals(this.track, other.track);
+        return Arrays.equals(this.pods, other.pods) && Objects.equals(this.track, other.track);
     }
 
     @Override

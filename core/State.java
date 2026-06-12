@@ -1,6 +1,7 @@
 package core;
 
 import java.util.Arrays;
+import java.util.Objects;
 
 public record State(Pod[] pods, Track track) {
 
@@ -30,6 +31,22 @@ public record State(Pod[] pods, Track track) {
                 .filter(p -> p.teamId != myTeamId && !p.eliminated)
                 .max((a, b) -> Double.compare(progressScore(a), progressScore(b)))
                 .orElse(null);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        State other = (State) obj;
+        return Arrays.equals(this.pods, other.pods)
+                && Objects.equals(this.track, other.track);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = Arrays.hashCode(pods);
+        result = 31 * result + Objects.hashCode(track);
+        return result;
     }
 
     @Override

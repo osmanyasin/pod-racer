@@ -42,8 +42,6 @@ public class HeuristicBot implements Bot {
         return actions;
     }
 
-    // ── Racer ────────────────────────────────────────────────────────────────
-
     private Action raceAction(Pod pod, State state) {
         var track = state.track();
         var currentCp = track.get(pod.nextCheck);
@@ -74,8 +72,6 @@ public class HeuristicBot implements Bot {
 
         return Action.thrust(aimPoint.x(), aimPoint.y(), thrust);
     }
-
-    // ── Interceptor ──────────────────────────────────────────────────────────
 
     private Action blockAction(Pod pod, State state) {
         var target = state.leadingOpponent(pod.teamId);
